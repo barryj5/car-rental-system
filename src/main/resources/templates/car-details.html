@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${car.make} + ' ' + ${car.model} + ' | DriveNG'">Toyota Corolla | DriveNG</title>
+    <style>
+        :root {
+            --ink: #0f1c2e;
+            --ink-soft: #1b2d45;
+            --mist: #f4f5f7;
+            --card: #ffffff;
+            --line: #e1e5ea;
+            --muted: #667587;
+            --brass: #c19a52;
+            --brass-dark: #a9823c;
+            --danger: #a43a2f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--mist);
+            color: var(--ink);
+            font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- Navigation ---------- */
+        .topbar { background: var(--ink); color: #ffffff; }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand svg { color: var(--brass); }
+
+        .links { display: flex; align-items: center; gap: 28px; font-size: 0.97rem; }
+        .links a { color: #c3d0de; padding: 4px 0; }
+        .links a:hover, .links a.active { color: #ffffff; }
+        .links a.active { border-bottom: 2px solid var(--brass); }
+
+        .links a.login {
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 8px 16px;
+        }
+
+        .links a.login:hover { border-color: #ffffff; }
+
+        /* ---------- Title area ---------- */
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 28px 0 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .back:hover { color: var(--ink); }
+
+        .title-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 16px;
+            margin-bottom: 24px;
+        }
+
+        .title-row h1 {
+            margin: 0;
+            font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .pill {
+            background: var(--ink);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 3px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* ---------- Two column layout ---------- */
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+            gap: 32px;
+            align-items: start;
+            padding-bottom: 64px;
+        }
+
+        .photo {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #e9edf1 0%, #dbe2e9 100%);
+            color: #9aa8b6;
+        }
+
+        .photo .silhouette { position: absolute; inset: 0; margin: auto; width: 40%; }
+
+        .photo img {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .block {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 22px 24px;
+            margin-top: 24px;
+        }
+
+        .block h2 { margin: 0 0 16px; font-size: 1.2rem; letter-spacing: -0.01em; }
+
+        .specs {
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 32px;
+        }
+
+        .specs div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .specs dt { color: var(--muted); }
+        .specs dd { margin: 0; font-weight: 600; text-align: right; }
+
+        /* ---------- Stars and reviews ---------- */
+        .stars { display: inline-flex; gap: 2px; color: #cfd6de; }
+        .stars .on { color: var(--brass); }
+        .stars svg { width: 18px; height: 18px; fill: currentColor; }
+
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .rating-summary strong { font-size: 2rem; line-height: 1; }
+        .rating-summary span { color: var(--muted); }
+
+        .review { padding: 16px 0; border-top: 1px solid var(--line); }
+        .review:first-of-type { margin-top: 8px; }
+
+        .review-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px 12px;
+        }
+
+        .review-head strong { font-size: 1rem; }
+        .review time { color: var(--muted); font-size: 0.88rem; }
+        .review p { margin: 6px 0 0; }
+        .muted { color: var(--muted); margin: 0; }
+
+        /* ---------- Booking card ---------- */
+        .booking {
+            position: sticky;
+            top: 24px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 14px 34px rgba(15, 28, 46, 0.1);
+        }
+
+        .price strong { font-size: 2rem; line-height: 1.1; }
+        .price span { color: var(--muted); }
+
+        .booking form { margin-top: 18px; display: grid; gap: 14px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .field input:focus-visible,
+        .field select:focus-visible,
+        .btn:focus-visible,
+        .back:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 2px;
+        }
+
+        .estimate {
+            background: var(--mist);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .estimate strong { color: var(--ink); font-size: 1.15rem; }
+        .estimate.error { color: var(--danger); }
+
+        .btn {
+            display: block;
+            width: 100%;
+            border: 0;
+            border-radius: 8px;
+            background: var(--brass);
+            color: var(--ink);
+            padding: 13px 18px;
+            font: inherit;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brass-dark); }
+        .btn:disabled { background: #dfe3e8; color: #8a96a3; cursor: not-allowed; }
+
+        .note { margin: 0; font-size: 0.88rem; color: var(--muted); text-align: center; }
+
+        .unavailable {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            background: #f9ecea;
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* ---------- Footer ---------- */
+        .footer { background: var(--ink); color: #9fb0c2; padding: 28px 0; font-size: 0.92rem; }
+        .footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .footer strong { color: #ffffff; }
+
+        @media (max-width: 860px) {
+            .layout { grid-template-columns: 1fr; }
+            .booking { position: static; }
+        }
+
+        @media (max-width: 560px) {
+            .links { gap: 16px; font-size: 0.9rem; }
+            .specs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ Navigation ============ -->
+<header class="topbar">
+    <div class="wrap">
+        <nav class="nav">
+            <a class="brand" th:href="@{/cars}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.3M14.2 13.2l5.6 3.3M4.2 16.5l5.6-3.3M14.2 10.8l5.6-3.3"/>
+                </svg>
+                DriveNG
+            </a>
+            <div class="links">
+                <a class="active" th:href="@{/cars}">Cars</a>
+                <a th:href="@{/bookings}">My bookings</a>
+                <a class="login" th:href="@{/login}">Log in</a>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <a class="back" th:href="@{/cars}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"/>
+        </svg>
+        Back to all cars
+    </a>
+
+    <div class="title-row">
+        <h1 th:text="${car.make} + ' ' + ${car.model}">Toyota Corolla</h1>
+        <span class="pill" th:text="${car.category.name}">Economy</span>
+    </div>
+
+    <div class="layout">
+
+        <!-- ============ Left column: photo, details, reviews ============ -->
+        <div>
+            <div class="photo">
+                <svg class="silhouette" viewBox="0 0 120 48" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <path d="M8 36V28q0-5 6-6l14-3 12-9q3-2 7-2h22q5 0 9 3l11 8 12 2q7 1 7 7v8"/>
+                    <path d="M8 36h14M44 36h38M98 36h14"/>
+                    <circle cx="33" cy="37" r="7"/>
+                    <circle cx="90" cy="37" r="7"/>
+                </svg>
+                <img th:src="${car.imageUrl}"
+                     th:alt="${car.make} + ' ' + ${car.model}"
+                     onerror="this.remove()">
+            </div>
+
+            <section class="block" aria-labelledby="details-title">
+                <h2 id="details-title">Car details</h2>
+                <dl class="specs">
+                    <div><dt>Make</dt><dd th:text="${car.make}">Toyota</dd></div>
+                    <div><dt>Model</dt><dd th:text="${car.model}">Corolla</dd></div>
+                    <div><dt>Model year</dt><dd th:text="${car.year}">2021</dd></div>
+                    <div><dt>Colour</dt><dd th:text="${car.color}">White</dd></div>
+                    <div><dt>Category</dt><dd th:text="${car.category.name}">Economy</dd></div>
+                    <div><dt>Pick-up branch</dt><dd th:text="${car.branch.name}">Abuja Main Branch</dd></div>
+                </dl>
+            </section>
+
+            <section class="block" aria-labelledby="reviews-title">
+                <h2 id="reviews-title">Reviews</h2>
+
+                <!-- Shown when nobody has reviewed this car yet -->
+                <p class="muted" th:if="${#lists.isEmpty(reviews)}">No reviews yet. Be the first to rent this car and share how it went.</p>
+
+                <div th:unless="${#lists.isEmpty(reviews)}">
+                    <div class="rating-summary">
+                        <strong th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">4.5</strong>
+                        <div>
+                            <div class="stars" aria-hidden="true">
+                                <svg th:each="i : ${#numbers.sequence(1, 5)}"
+                                     th:classappend="${i <= averageRating + 0.5} ? 'on'"
+                                     viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+                            </div>
+                            <span th:text="'Based on ' + ${#lists.size(reviews)} + (${#lists.size(reviews)} == 1 ? ' review' : ' reviews')">Based on 2 reviews</span>
+                        </div>
+                    </div>
+
+                    <!-- This block repeats once for every review -->
+                    <article class="review" th:each="review : ${reviews}">
+                        <div class="review-head">
+                            <strong th:text="${review.customer.fullName}">Customer name</strong>
+                            <time th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy')}">12 Nov 2026</time>
+                        </div>
+                        <div class="stars" role="img" th:attr="aria-label=${review.rating} + ' out of 5 stars'">
+                            <svg th:each="i : ${#numbers.sequence(1, 5)}"
+                                 th:classappend="${i <= review.rating} ? 'on'"
+                                 viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+                        </div>
+                        <p th:text="${review.comment}">The car was clean and comfortable.</p>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============ Right column: booking card ============ -->
+        <aside class="booking" aria-label="Book this car">
+            <div class="price">
+                <strong th:text="'₦' + ${#numbers.formatDecimal(car.dailyRate, 0, 'COMMA', 0, 'POINT')}">₦25,000</strong>
+                <span>per day</span>
+            </div>
+
+            <!-- Shown when the car cannot be booked right now -->
+            <div class="unavailable" th:unless="${car.status == 'AVAILABLE'}">
+                This car is not available right now. Please choose another car.
+            </div>
+
+            <!-- The booking form. The page that receives it is not built yet. -->
+            <form id="booking-form" method="post" th:action="@{/bookings}"
+                  th:if="${car.status == 'AVAILABLE'}"
+                  th:data-rate="${car.dailyRate}">
+
+                <input type="hidden" name="carId" th:value="${car.carId}">
+
+                <div class="dates">
+                    <div class="field">
+                        <label for="startDate">Pick-up date</label>
+                        <input id="startDate" name="startDate" type="date" required>
+                    </div>
+                    <div class="field">
+                        <label for="endDate">Return date</label>
+                        <input id="endDate" name="endDate" type="date" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="pickupBranchId">Pick-up branch</label>
+                    <select id="pickupBranchId" name="pickupBranchId">
+                        <option th:value="${car.branch.branchId}" th:text="${car.branch.name}">Abuja Main Branch</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="returnBranchId">Return branch</label>
+                    <select id="returnBranchId" name="returnBranchId">
+                        <option th:value="${car.branch.branchId}" th:text="${car.branch.name}">Abuja Main Branch</option>
+                        <!-- Other branches appear here once the controller sends a list called "branches" -->
+                        <option th:each="branch : ${branches}"
+                                th:unless="${branch.branchId == car.branch.branchId}"
+                                th:value="${branch.branchId}"
+                                th:text="${branch.name}">Lagos Main Branch</option>
+                    </select>
+                </div>
+
+                <div class="estimate" id="estimate">Choose your dates to see the total.</div>
+
+                <button class="btn" id="submit" type="submit" disabled>Request booking</button>
+                <p class="note">No payment is taken at this step.</p>
+            </form>
+        </aside>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="wrap">
+        <span><strong>DriveNG</strong> Car rental you can count on.</span>
+        <span>Car rental system</span>
+    </div>
+</footer>
+
+<!-- Works out the number of days and the total price as the customer picks dates -->
+<script>
+    (function () {
+        var form = document.getElementById('booking-form');
+        if (!form) { return; }
+
+        var rate = parseFloat(form.dataset.rate);
+        var start = document.getElementById('startDate');
+        var end = document.getElementById('endDate');
+        var estimate = document.getElementById('estimate');
+        var submit = document.getElementById('submit');
+
+        function toInputDate(date) {
+            var month = String(date.getMonth() + 1).padStart(2, '0');
+            var day = String(date.getDate()).padStart(2, '0');
+            return date.getFullYear() + '-' + month + '-' + day;
+        }
+
+        function naira(amount) {
+            return '₦' + amount.toLocaleString('en-NG', { maximumFractionDigits: 0 });
+        }
+
+        // Customers cannot pick a date in the past
+        start.min = toInputDate(new Date());
+
+        function update() {
+            estimate.classList.remove('error');
+            submit.disabled = true;
+
+            if (!start.value || !end.value) {
+                estimate.textContent = 'Choose your dates to see the total.';
+                return;
+            }
+
+            var days = Math.round((new Date(end.value) - new Date(start.value)) / 86400000);
+
+            if (days < 1) {
+                estimate.textContent = 'The return date must be after the pick-up date.';
+                estimate.classList.add('error');
+                return;
+            }
+
+            estimate.innerHTML = days + (days === 1 ? ' day' : ' days') + ' at ' + naira(rate) +
+                ' = <strong>' + naira(days * rate) + '</strong>';
+            submit.disabled = false;
+        }
+
+        start.addEventListener('change', function () {
+            if (start.value) {
+                var next = new Date(start.value);
+                next.setDate(next.getDate() + 1);
+                end.min = toInputDate(next);
+            }
+            update();
+        });
+        end.addEventListener('change', update);
+    })();
+</script>
+
+</body>
+</html>

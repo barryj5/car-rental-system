@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Available cars | DriveNG</title>
+    <style>
+        :root {
+            --ink: #0f1c2e;
+            --ink-soft: #1b2d45;
+            --mist: #f4f5f7;
+            --card: #ffffff;
+            --line: #e1e5ea;
+            --muted: #667587;
+            --brass: #c19a52;
+            --brass-dark: #a9823c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--mist);
+            color: var(--ink);
+            font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ---------- Hero and navigation ---------- */
+        .hero {
+            position: relative;
+            background: linear-gradient(160deg, var(--ink) 0%, var(--ink-soft) 100%);
+            color: #ffffff;
+            padding-bottom: 112px;
+            overflow: hidden;
+        }
+
+        /* A dashed road line running behind the search panel */
+        .hero::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 34px;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, var(--brass) 0 28px, transparent 28px 56px);
+            opacity: 0.55;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand svg { color: var(--brass); }
+
+        .links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            font-size: 0.97rem;
+        }
+
+        .links a { color: #c3d0de; padding: 4px 0; }
+        .links a:hover, .links a.active { color: #ffffff; }
+        .links a.active { border-bottom: 2px solid var(--brass); }
+
+        .links a.login {
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 8px 16px;
+        }
+
+        .links a.login:hover { border-color: #ffffff; }
+
+        .hero-copy { padding-top: 56px; max-width: 640px; }
+
+        .hero-copy h1 {
+            margin: 0;
+            font-size: clamp(2rem, 4.4vw, 3.1rem);
+            line-height: 1.12;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-copy p {
+            margin: 16px 0 0;
+            font-size: 1.1rem;
+            color: #c3d0de;
+        }
+
+        /* ---------- Filter panel ---------- */
+        .panel {
+            position: relative;
+            z-index: 2;
+            margin-top: -64px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+            box-shadow: 0 14px 34px rgba(15, 28, 46, 0.14);
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .field input:focus-visible,
+        .field select:focus-visible,
+        .btn:focus-visible,
+        .clear:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 2px;
+        }
+
+        .clear {
+            height: 44px;
+            padding: 0 14px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .clear:hover { color: var(--ink); }
+
+        /* ---------- Results ---------- */
+        .results-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 40px 0 20px;
+        }
+
+        .results-head h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .count { margin: 0; color: var(--muted); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            padding-bottom: 64px;
+        }
+
+        .car {
+            display: flex;
+            flex-direction: column;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+
+        .car[hidden] { display: none; }
+        .car:hover { border-color: #aab4c0; }
+
+        .photo {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            background: linear-gradient(180deg, #e9edf1 0%, #dbe2e9 100%);
+            color: #9aa8b6;
+        }
+
+        .photo .silhouette {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 46%;
+        }
+
+        .photo img {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pill {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--ink);
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .body {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px 20px 20px;
+            flex: 1;
+        }
+
+        .body h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        .specs {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .specs li { display: flex; align-items: center; gap: 10px; }
+        .specs svg { flex: none; color: var(--brass-dark); }
+
+        .foot {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .price strong { display: block; font-size: 1.45rem; line-height: 1.1; }
+        .price span { color: var(--muted); font-size: 0.88rem; }
+
+        .btn {
+            display: inline-block;
+            background: var(--brass);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 700;
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brass-dark); }
+
+        .empty {
+            margin: 8px 0 64px;
+            padding: 40px 24px;
+            background: var(--card);
+            border: 1px dashed #c3ccd6;
+            border-radius: 10px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty[hidden] { display: none; }
+        .empty strong { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 4px; }
+
+        /* ---------- Footer ---------- */
+        .footer {
+            background: var(--ink);
+            color: #9fb0c2;
+            padding: 28px 0;
+            font-size: 0.92rem;
+        }
+
+        .footer .wrap {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .footer strong { color: #ffffff; }
+
+        /* ---------- Small screens ---------- */
+        @media (max-width: 900px) {
+            .panel { grid-template-columns: 1fr 1fr; }
+            .panel .field:first-child { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 560px) {
+            .links { gap: 16px; font-size: 0.9rem; }
+            .panel { grid-template-columns: 1fr; }
+            .results-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ Hero with navigation ============ -->
+<header class="hero">
+    <div class="wrap">
+        <nav class="nav">
+            <a class="brand" th:href="@{/cars}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.3M14.2 13.2l5.6 3.3M4.2 16.5l5.6-3.3M14.2 10.8l5.6-3.3"/>
+                </svg>
+                DriveNG
+            </a>
+            <div class="links">
+                <a class="active" th:href="@{/cars}">Cars</a>
+                <!-- These two pages are not built yet. The links will work once their controllers exist. -->
+                <a th:href="@{/bookings}">My bookings</a>
+                <a class="login" th:href="@{/login}">Log in</a>
+            </div>
+        </nav>
+
+        <div class="hero-copy">
+            <h1>Find the right car for your next trip</h1>
+            <p>Choose from our available cars, compare prices, and pick up at the branch nearest you.</p>
+        </div>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <!-- ============ Filter panel (works in the browser, no controller changes needed) ============ -->
+    <section class="panel" aria-label="Filter cars" th:unless="${#lists.isEmpty(cars)}">
+        <div class="field">
+            <label for="search">Search by make or model</label>
+            <input id="search" type="search" placeholder="For example, Toyota or RAV4" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="category">Category</label>
+            <select id="category"><option value="">All categories</option></select>
+        </div>
+        <div class="field">
+            <label for="branch">Pick-up branch</label>
+            <select id="branch"><option value="">All branches</option></select>
+        </div>
+        <div class="field">
+            <label for="sort">Sort by</label>
+            <select id="sort">
+                <option value="default">Recommended</option>
+                <option value="price-asc">Price, low to high</option>
+                <option value="price-desc">Price, high to low</option>
+            </select>
+        </div>
+        <button type="button" class="clear" id="clear">Clear filters</button>
+    </section>
+
+    <!-- ============ Results ============ -->
+    <div class="results-head">
+        <h2>Choose your car</h2>
+        <p class="count" id="count"
+           th:text="${#lists.size(cars)} + (${#lists.size(cars)} == 1 ? ' car available' : ' cars available')">4 cars available</p>
+    </div>
+
+    <!-- Shown when the database has no available cars -->
+    <div class="empty" th:if="${#lists.isEmpty(cars)}">
+        <strong>No cars are available right now</strong>
+        Please check back soon.
+    </div>
+
+    <!-- Shown when the filters match nothing -->
+    <div class="empty" id="none" hidden>
+        <strong>No cars match your filters</strong>
+        Try a different search, or clear the filters to see every car.
+    </div>
+
+    <div class="grid" id="grid" th:unless="${#lists.isEmpty(cars)}">
+
+        <!-- This block repeats once for every car in the list called "cars" -->
+        <article class="car"
+                 th:each="car : ${cars}"
+                 th:data-name="${car.make} + ' ' + ${car.model}"
+                 th:data-category="${car.category.name}"
+                 th:data-branch="${car.branch.name}"
+                 th:data-price="${car.dailyRate}">
+
+            <div class="photo">
+                <!-- Shown until a real photo loads, or when the photo is missing -->
+                <svg class="silhouette" viewBox="0 0 120 48" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <path d="M8 36V28q0-5 6-6l14-3 12-9q3-2 7-2h22q5 0 9 3l11 8 12 2q7 1 7 7v8"/>
+                    <path d="M8 36h14M44 36h38M98 36h14"/>
+                    <circle cx="33" cy="37" r="7"/>
+                    <circle cx="90" cy="37" r="7"/>
+                </svg>
+                <img th:src="${car.imageUrl}"
+                     th:alt="${car.make} + ' ' + ${car.model}"
+                     onerror="this.remove()">
+                <span class="pill" th:text="${car.category.name}">Economy</span>
+            </div>
+
+            <div class="body">
+                <h3 th:text="${car.make} + ' ' + ${car.model}">Toyota Corolla</h3>
+
+                <ul class="specs">
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
+                        </svg>
+                        <span th:text="'Model year ' + ${car.year}">Model year 2021</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>
+                        </svg>
+                        <span th:text="${car.color}">White</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>
+                        </svg>
+                        <span th:text="${car.branch.name}">Abuja Main Branch</span>
+                    </li>
+                </ul>
+
+                <div class="foot">
+                    <div class="price">
+                        <strong th:text="'₦' + ${#numbers.formatDecimal(car.dailyRate, 0, 'COMMA', 0, 'POINT')}">₦25,000</strong>
+                        <span>per day</span>
+                    </div>
+                    <!-- The car details page is not built yet. This link works once its controller exists. -->
+                    <a class="btn" th:href="@{/cars/{id}(id=${car.carId})}">Book now</a>
+                </div>
+            </div>
+
+        </article>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="wrap">
+        <span><strong>DriveNG</strong> Car rental you can count on.</span>
+        <span>Car rental system</span>
+    </div>
+</footer>
+
+<!-- Filtering and sorting happen here in the browser, so the controller only has to send the "cars" list -->
+<script>
+    (function () {
+        var grid = document.getElementById('grid');
+        if (!grid) { return; }
+
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.car'));
+        var search = document.getElementById('search');
+        var category = document.getElementById('category');
+        var branch = document.getElementById('branch');
+        var sort = document.getElementById('sort');
+        var count = document.getElementById('count');
+        var none = document.getElementById('none');
+        var clear = document.getElementById('clear');
+
+        // Fill a dropdown with the unique values found on the cards
+        function fill(select, key) {
+            var seen = {};
+            cards.forEach(function (card) { seen[card.dataset[key]] = true; });
+            Object.keys(seen).sort().forEach(function (value) {
+                var option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+        }
+
+        fill(category, 'category');
+        fill(branch, 'branch');
+
+        function update() {
+            var query = search.value.trim().toLowerCase();
+
+            var shown = cards.filter(function (card) {
+                var matches =
+                    (!query || card.dataset.name.toLowerCase().indexOf(query) !== -1) &&
+                    (!category.value || card.dataset.category === category.value) &&
+                    (!branch.value || card.dataset.branch === branch.value);
+                card.hidden = !matches;
+                return matches;
+            });
+
+            var ordered = cards.slice();
+            if (sort.value === 'price-asc') {
+                ordered.sort(function (a, b) { return parseFloat(a.dataset.price) - parseFloat(b.dataset.price); });
+            } else if (sort.value === 'price-desc') {
+                ordered.sort(function (a, b) { return parseFloat(b.dataset.price) - parseFloat(a.dataset.price); });
+            }
+            ordered.forEach(function (card) { grid.appendChild(card); });
+
+            count.textContent = shown.length + (shown.length === 1 ? ' car available' : ' cars available');
+            none.hidden = shown.length !== 0;
+        }
+
+        [search, category, branch, sort].forEach(function (control) {
+            control.addEventListener('input', update);
+            control.addEventListener('change', update);
+        });
+
+        clear.addEventListener('click', function () {
+            search.value = '';
+            category.value = '';
+            branch.value = '';
+            sort.value = 'default';
+            update();
+        });
+    })();
+</script>
+
+</body>
+</html>
