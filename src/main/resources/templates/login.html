@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | DriveNG</title>
+    <style>
+        :root {
+            --ink: #0f1c2e;
+            --mist: #f4f5f7;
+            --card: #ffffff;
+            --line: #e1e5ea;
+            --muted: #667587;
+            --brass: #c19a52;
+            --brass-dark: #a9823c;
+            --danger: #a43a2f;
+            --ok-bg: #e3f3ea;
+            --ok-ink: #1d6b45;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--mist);
+            color: var(--ink);
+            font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        .topbar { background: var(--ink); color: #ffffff; }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand svg { color: var(--brass); }
+        .nav a.back { color: #c3d0de; }
+        .nav a.back:hover { color: #ffffff; }
+
+        main { padding: 48px 24px 64px; }
+
+        .card {
+            max-width: 440px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 14px 34px rgba(15, 28, 46, 0.1);
+        }
+
+        h1 { margin: 0 0 4px; font-size: 1.7rem; letter-spacing: -0.02em; }
+        .sub { margin: 0 0 22px; color: var(--muted); }
+
+        .alert {
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .alert.error { background: #f9ecea; color: var(--danger); }
+        .alert.ok { background: var(--ok-bg); color: var(--ok-ink); }
+
+        form { display: grid; gap: 16px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .field input {
+            width: 100%;
+            height: 46px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .field input:focus-visible,
+        .btn:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 2px;
+        }
+
+        .btn {
+            width: 100%;
+            border: 0;
+            border-radius: 8px;
+            background: var(--brass);
+            color: var(--ink);
+            padding: 13px 18px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brass-dark); }
+
+        .switch { margin: 22px 0 0; text-align: center; color: var(--muted); }
+        .switch a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="wrap">
+        <nav class="nav">
+            <a class="brand" th:href="@{/cars}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.3M14.2 13.2l5.6 3.3M4.2 16.5l5.6-3.3M14.2 10.8l5.6-3.3"/>
+                </svg>
+                DriveNG
+            </a>
+            <a class="back" th:href="@{/cars}">Browse cars</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="card">
+        <h1>Welcome back</h1>
+        <p class="sub">Log in to book a car and see your bookings.</p>
+
+        <!-- Spring adds ?error to the address when the login fails -->
+        <div class="alert error" th:if="${param.error}">Wrong email or password. Please try again.</div>
+        <!-- The register page sends people here with ?registered -->
+        <div class="alert ok" th:if="${param.registered}">Your account is ready. You can log in now.</div>
+        <div class="alert ok" th:if="${param.logout}">You have been logged out.</div>
+
+        <!-- Spring Security reads the fields named "username" and "password". Here the username is the email. -->
+        <form method="post" th:action="@{/login}">
+            <div class="field">
+                <label for="username">Email</label>
+                <input id="username" name="username" type="email" autocomplete="email" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn" type="submit">Log in</button>
+        </form>
+
+        <p class="switch">New here? <a th:href="@{/register}">Create an account</a></p>
+    </div>
+</main>
+
+</body>
+</html>

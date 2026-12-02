@@ -2,6 +2,7 @@ package com.carRental.demo.controller;
 
 import com.carRental.demo.entity.Car;
 import com.carRental.demo.entity.Review;
+import com.carRental.demo.service.BranchService;
 import com.carRental.demo.service.CarService;
 import com.carRental.demo.service.ReviewService;
 import org.springframework.stereotype.Controller;
@@ -16,10 +17,12 @@ public class CarController {
 
     private final CarService carService;
     private final ReviewService reviewService;
+    public final BranchService branchService;
 
-    public CarController(CarService carService, ReviewService reviewService){
+    public CarController(CarService carService, ReviewService reviewService, BranchService branchService){
         this.carService = carService;
         this.reviewService = reviewService;
+        this.branchService = branchService;
     }
 
     @GetMapping("/cars")
@@ -40,6 +43,8 @@ public class CarController {
         model.addAttribute("car",car);
         model.addAttribute("reviews",reviews);
         model.addAttribute("averageRating",averageRating);
+        model.addAttribute("branches", branchService.getAllBranches());
+
         return "car-details";
     }
 

@@ -28,11 +28,40 @@ public class CarService {
                 .orElseThrow(()-> new RuntimeException("Car not found with id " + id));
     }
 
-    public Car saveCar(Car car){
+    public Car saveCar(Car car) {
+        String plateNumber = car.getPlateNumber();
+        if (carRepository.existsByPlateNumber(plateNumber)) {
+            throw new RuntimeException("A car with this plate number already exists");
+        }
+
         return carRepository.save(car);
     }
 
     public void deleteCar(Long id){
         carRepository.deleteById(id);
     }
+
+    public Car updateCar(Long id, Car updatedCar) {
+        Car existing = getCarById(id);
+
+        if (!updatedCar.getPlateNumber().equals(existing.getPlateNumber())) {
+            if (carRepository.existsByPlateNumber(updatedCar.getPlateNumber())) {
+                throw new RuntimeException("A car with this plate number already exists");
+            }
+        }
+
+        existing.setCategory(updatedCar.getCategory());
+        existing.setBranch(updatedCar.getBranch());
+        existing.setMake(updatedCar.getMake());
+        existing.setModel(updatedCar.getModel());
+        existing.setYear(updatedCar.getYear());
+        existing.setPlateNumber(updatedCar.getPlateNumber());
+        existing.setColor(updatedCar.getColor());
+        existing.setDailyRate(updatedCar.getDailyRate());
+        existing.setStatus(updatedCar.getStatus());
+        existing.setImageUrl(updatedCar.getImageUrl());
+
+        return carRepository.save(existing);
+    }
+
 }

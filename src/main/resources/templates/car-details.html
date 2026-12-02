@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -65,6 +65,59 @@
         }
 
         .links a.login:hover { border-color: #ffffff; }
+
+        /* Account menu */
+        .account { position: relative; }
+
+        .account summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 240px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .account summary::-webkit-details-marker { display: none; }
+        .account summary:hover { border-color: #ffffff; }
+        .account summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+        .account .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .account .menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            z-index: 20;
+            min-width: 250px;
+            padding: 8px;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            box-shadow: 0 14px 34px rgba(15, 28, 46, 0.18);
+        }
+
+        .account .menu form { margin: 0; }
+
+        .account .menu a,
+        .account .menu button {
+            display: block;
+            width: 100%;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .account .menu a:hover,
+        .account .menu button:hover { background: var(--mist); color: var(--ink); }
 
         /* ---------- Title area ---------- */
         .back {
@@ -276,6 +329,33 @@
             font-weight: 600;
         }
 
+        .alert {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #f9ecea;
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .login-prompt {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 8px;
+            background: var(--mist);
+            text-align: center;
+        }
+
+        .login-prompt p { margin: 0 0 12px; color: var(--muted); }
+        .login-prompt .btn { display: block; }
+        .login-prompt .register {
+            display: inline-block;
+            margin-top: 12px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
         /* ---------- Footer ---------- */
         .footer { background: var(--ink); color: #9fb0c2; padding: 28px 0; font-size: 0.92rem; }
         .footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -308,8 +388,31 @@
             </a>
             <div class="links">
                 <a class="active" th:href="@{/cars}">Cars</a>
-                <a th:href="@{/bookings}">My bookings</a>
-                <a class="login" th:href="@{/login}">Log in</a>
+
+                <!-- Visitors who are not logged in see a Log in link -->
+                <a class="login" sec:authorize="!isAuthenticated()" th:href="@{/login}">Log in</a>
+
+                <!-- Logged in users see their account menu instead. Customers never see anything about the admin side. -->
+                <details class="account" sec:authorize="isAuthenticated()">
+                    <summary>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+                        </svg>
+                        <span class="who" sec:authentication="name">you@example.com</span>
+                    </summary>
+                    <div class="menu">
+                        <a th:href="@{/bookings}">My bookings</a>
+                        <!-- Only an admin sees this link -->
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/cars}">Admin dashboard</a>
+                        <!-- Logging out must be a POST form. Both buttons log out and open the login page. -->
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit">Log in to another account</button>
+                        </form>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit">Log out</button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </nav>
     </div>
@@ -406,8 +509,19 @@
                 This car is not available right now. Please choose another car.
             </div>
 
-            <!-- The booking form. The page that receives it is not built yet. -->
+            <!-- Shown when a booking could not be made, for example when the dates are already taken -->
+            <div class="alert" th:if="${error}" th:text="${error}">Something went wrong.</div>
+
+            <!-- Visitors who are not logged in must log in before they can book -->
+            <div class="login-prompt" sec:authorize="!isAuthenticated()" th:if="${car.status == 'AVAILABLE'}">
+                <p>Log in or create an account to book this car.</p>
+                <a class="btn" th:href="@{/login}">Log in</a>
+                <a class="register" th:href="@{/register}">Create an account</a>
+            </div>
+
+            <!-- The booking form is only shown to logged in customers -->
             <form id="booking-form" method="post" th:action="@{/bookings}"
+                  sec:authorize="isAuthenticated()"
                   th:if="${car.status == 'AVAILABLE'}"
                   th:data-rate="${car.dailyRate}">
 
@@ -517,6 +631,15 @@
         });
         end.addEventListener('change', update);
     })();
+</script>
+
+<script>
+    // Close the account menu when the visitor clicks somewhere else
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('details.account[open]').forEach(function (menu) {
+            if (!menu.contains(event.target)) { menu.removeAttribute('open'); }
+        });
+    });
 </script>
 
 </body>

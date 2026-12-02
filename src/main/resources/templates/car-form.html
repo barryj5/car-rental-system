@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${car.carId == null} ? 'Add a car | DriveNG' : 'Edit car | DriveNG'">Add a car | DriveNG</title>
+    <style>
+        :root {
+            --ink: #0f1c2e;
+            --mist: #f4f5f7;
+            --card: #ffffff;
+            --line: #e1e5ea;
+            --muted: #667587;
+            --brass: #c19a52;
+            --brass-dark: #a9823c;
+            --danger: #a43a2f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--mist);
+            color: var(--ink);
+            font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- Navigation ---------- */
+        .topbar { background: var(--ink); color: #ffffff; }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand svg { color: var(--brass); }
+        .brand small { color: #9fb0c2; font-size: 0.85rem; font-weight: 600; margin-left: 4px; }
+
+        .links { display: flex; align-items: center; gap: 28px; font-size: 0.97rem; }
+        .links a { color: #c3d0de; padding: 4px 0; }
+        .links a:hover, .links a.active { color: #ffffff; }
+        .links a.active { border-bottom: 2px solid var(--brass); }
+
+        /* ---------- Form ---------- */
+        .narrow { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 28px 0 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .back:hover { color: var(--ink); }
+
+        h1 { margin: 0 0 20px; font-size: 1.9rem; letter-spacing: -0.02em; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 64px;
+        }
+
+        .alert {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #f9ecea;
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+        .full { grid-column: 1 / -1; }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .field input:focus-visible,
+        .field select:focus-visible,
+        .btn:focus-visible,
+        .cancel:focus-visible,
+        .back:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 2px;
+        }
+
+        .hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 8px;
+            background: var(--brass);
+            color: var(--ink);
+            padding: 12px 24px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brass-dark); }
+        .cancel { color: var(--muted); font-weight: 600; }
+        .cancel:hover { color: var(--ink); }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            .links { gap: 16px; font-size: 0.9rem; }
+        }
+    
+        .links form { margin: 0; }
+
+        .links button {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .links button:hover { border-color: #ffffff; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="wrap">
+        <nav class="nav">
+            <a class="brand" th:href="@{/admin/cars}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.3M14.2 13.2l5.6 3.3M4.2 16.5l5.6-3.3M14.2 10.8l5.6-3.3"/>
+                </svg>
+                DriveNG <small>Admin</small>
+            </a>
+            <div class="links">
+                <a class="active" th:href="@{/admin/cars}">Cars</a>
+                <a th:href="@{/admin/bookings}">Bookings</a>
+                <a th:href="@{/cars}">View site</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="narrow">
+
+    <a class="back" th:href="@{/admin/cars}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"/>
+        </svg>
+        Back to all cars
+    </a>
+
+    <!-- The same page is used for adding and editing. A new car has no id yet. -->
+    <h1 th:text="${car.carId == null} ? 'Add a car' : 'Edit car'">Add a car</h1>
+
+    <div class="card">
+
+        <!-- Shown when the controller sends back an error, for example a duplicate plate number -->
+        <div class="alert" th:if="${error}" th:text="${error}">Something went wrong.</div>
+
+        <form method="post" th:object="${car}"
+              th:action="${car.carId == null} ? @{/admin/cars} : @{/admin/cars/{id}(id=${car.carId})}">
+
+            <div class="grid">
+
+                <div class="field">
+                    <label for="make">Make</label>
+                    <input id="make" type="text" th:field="*{make}" placeholder="For example, Toyota" required>
+                </div>
+
+                <div class="field">
+                    <label for="model">Model</label>
+                    <input id="model" type="text" th:field="*{model}" placeholder="For example, Corolla" required>
+                </div>
+
+                <div class="field">
+                    <label for="year">Model year</label>
+                    <input id="year" type="number" th:field="*{year}" min="1990" max="2100" placeholder="2022" required>
+                </div>
+
+                <div class="field">
+                    <label for="color">Colour</label>
+                    <input id="color" type="text" th:field="*{color}" placeholder="For example, White" required>
+                </div>
+
+                <div class="field">
+                    <label for="plateNumber">Plate number</label>
+                    <input id="plateNumber" type="text" th:field="*{plateNumber}" placeholder="ABC-123DE" required>
+                </div>
+
+                <div class="field">
+                    <label for="dailyRate">Daily rate (₦)</label>
+                    <input id="dailyRate" type="number" th:field="*{dailyRate}" min="0" step="0.01" placeholder="25000" required>
+                </div>
+
+                <!-- Category and branch are chosen by their id. The controller turns the id into the real object. -->
+                <div class="field">
+                    <label for="categoryId">Category</label>
+                    <select id="categoryId" name="categoryId" required>
+                        <option value="">Choose a category</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.categoryId}"
+                                th:text="${category.name}"
+                                th:selected="${car.category != null and car.category.categoryId == category.categoryId}">Economy</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="branchId">Branch</label>
+                    <select id="branchId" name="branchId" required>
+                        <option value="">Choose a branch</option>
+                        <option th:each="branch : ${branches}"
+                                th:value="${branch.branchId}"
+                                th:text="${branch.name}"
+                                th:selected="${car.branch != null and car.branch.branchId == branch.branchId}">Abuja Main Branch</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" required>
+                        <option value="AVAILABLE" th:selected="${car.status == 'AVAILABLE'}">Available</option>
+                        <option value="RENTED" th:selected="${car.status == 'RENTED'}">Rented</option>
+                        <option value="MAINTENANCE" th:selected="${car.status == 'MAINTENANCE'}">Maintenance</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="imageUrl">Image path</label>
+                    <input id="imageUrl" type="text" th:field="*{imageUrl}" placeholder="/images/corolla.jpg">
+                    <p class="hint">Optional. The picture file goes in the static/images folder.</p>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit" th:text="${car.carId == null} ? 'Add car' : 'Save changes'">Add car</button>
+                <a class="cancel" th:href="@{/admin/cars}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

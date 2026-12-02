@@ -2,6 +2,7 @@ package com.carRental.demo.service;
 
 import com.carRental.demo.entity.Booking;
 import com.carRental.demo.entity.Payment;
+import com.carRental.demo.enums.BookingStatus;
 import com.carRental.demo.repository.PaymentRepository;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +56,7 @@ public class PaymentService {
         if (payment.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new RuntimeException("Payment amount must be above zero");
         }
-        if ("CANCELLED".equals(booking.getStatus())) {
+        if(booking.getStatus() == BookingStatus.CANCELLED) {
             throw new RuntimeException("Cannot pay for a cancelled booking");
         }
         if (payment.getAmount().compareTo(getBalanceOwed(bookingId)) > 0) {

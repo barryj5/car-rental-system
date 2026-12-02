@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My bookings | DriveNG</title>
+    <style>
+        :root {
+            --ink: #0f1c2e;
+            --mist: #f4f5f7;
+            --card: #ffffff;
+            --line: #e1e5ea;
+            --muted: #667587;
+            --brass: #c19a52;
+            --brass-dark: #a9823c;
+            --danger: #a43a2f;
+            --ok-bg: #e3f3ea;
+            --ok-ink: #1d6b45;
+            --warn-bg: #fbf0d9;
+            --warn-ink: #8a5d10;
+            --info-bg: #e2ebf7;
+            --info-ink: #264f86;
+            --off-bg: #eceff2;
+            --off-ink: #4f5d6b;
+            --bad-bg: #f9ecea;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--mist);
+            color: var(--ink);
+            font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- Navigation ---------- */
+        .topbar { background: var(--ink); color: #ffffff; }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand svg { color: var(--brass); }
+
+        .links { display: flex; align-items: center; gap: 28px; font-size: 0.97rem; }
+        .links > a { color: #c3d0de; padding: 4px 0; }
+        .links > a:hover, .links > a.active { color: #ffffff; }
+        .links > a.active { border-bottom: 2px solid var(--brass); }
+
+        .account { position: relative; }
+
+        .account summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 240px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .account summary::-webkit-details-marker { display: none; }
+        .account summary:hover { border-color: #ffffff; }
+        .account summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+        .account .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .account .menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            z-index: 20;
+            min-width: 250px;
+            padding: 8px;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            box-shadow: 0 14px 34px rgba(15, 28, 46, 0.18);
+        }
+
+        .account .menu form { margin: 0; }
+
+        .account .menu a,
+        .account .menu button {
+            display: block;
+            width: 100%;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .account .menu a:hover,
+        .account .menu button:hover { background: var(--mist); }
+
+        /* ---------- Page ---------- */
+        .page-head { margin: 36px 0 20px; }
+        .page-head h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
+        .page-head p { margin: 2px 0 0; color: var(--muted); }
+
+        .alert {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .alert.ok { background: var(--ok-bg); color: var(--ok-ink); }
+        .alert.error { background: var(--bad-bg); color: var(--danger); }
+
+        .list { display: grid; gap: 16px; padding-bottom: 64px; }
+
+        .booking {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 20px 22px;
+        }
+
+        .booking-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+        }
+
+        .booking-head h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+        .booking-head h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .ref { color: var(--muted); font-size: 0.9rem; }
+
+        .badge {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 2px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending { background: var(--warn-bg); color: var(--warn-ink); }
+        .status-confirmed { background: var(--info-bg); color: var(--info-ink); }
+        .status-active { background: var(--ok-bg); color: var(--ok-ink); }
+        .status-completed { background: var(--off-bg); color: var(--off-ink); }
+        .status-cancelled { background: var(--bad-bg); color: var(--danger); }
+
+        .details {
+            margin: 16px 0 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px 24px;
+        }
+
+        .details dt { color: var(--muted); font-size: 0.88rem; }
+        .details dd { margin: 0; font-weight: 600; }
+
+        .booking-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .total { font-size: 1.35rem; font-weight: 700; }
+        .total small { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 8px;
+            background: var(--brass);
+            color: var(--ink);
+            padding: 10px 18px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brass-dark); }
+
+        .btn.ghost {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid #e0b8b3;
+        }
+
+        .btn.ghost:hover { background: var(--bad-bg); }
+
+        .btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+        .booking-foot form { margin: 0; }
+
+        .empty {
+            margin-bottom: 64px;
+            padding: 48px 24px;
+            background: var(--card);
+            border: 1px dashed #c3ccd6;
+            border-radius: 10px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty strong { display: block; color: var(--ink); font-size: 1.15rem; margin-bottom: 4px; }
+        .empty .btn { margin-top: 16px; }
+
+        @media (max-width: 560px) {
+            .links { gap: 14px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="wrap">
+        <nav class="nav">
+            <a class="brand" th:href="@{/cars}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.3M14.2 13.2l5.6 3.3M4.2 16.5l5.6-3.3M14.2 10.8l5.6-3.3"/>
+                </svg>
+                DriveNG
+            </a>
+            <div class="links">
+                <a th:href="@{/cars}">Cars</a>
+                <a class="active" th:href="@{/bookings}">My bookings</a>
+
+                <details class="account">
+                    <summary>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+                        </svg>
+                        <span class="who" sec:authentication="name">you@example.com</span>
+                    </summary>
+                    <div class="menu">
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/cars}">Admin dashboard</a>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit">Log in to another account</button>
+                        </form>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit">Log out</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>My bookings</h1>
+        <p>Your rentals, past and upcoming.</p>
+    </div>
+
+    <!-- Messages sent by the controller after an action -->
+    <div class="alert ok" th:if="${message}" th:text="${message}">Your booking was created.</div>
+    <div class="alert error" th:if="${error}" th:text="${error}">Something went wrong.</div>
+
+    <!-- Shown when the customer has no bookings yet -->
+    <div class="empty" th:if="${#lists.isEmpty(bookings)}">
+        <strong>You have no bookings yet</strong>
+        Choose a car and pick your dates to make your first booking.
+        <div><a class="btn" th:href="@{/cars}">Browse cars</a></div>
+    </div>
+
+    <div class="list" th:unless="${#lists.isEmpty(bookings)}">
+
+        <!-- This block repeats once for every booking in the list called "bookings" -->
+        <article class="booking" th:each="booking : ${bookings}">
+
+            <div class="booking-head">
+                <h2>
+                    <a th:href="@{/cars/{id}(id=${booking.car.carId})}"
+                       th:text="${booking.car.make} + ' ' + ${booking.car.model}">Toyota Corolla</a>
+                </h2>
+                <span>
+                    <span class="ref" th:text="'Booking #' + ${booking.bookingId}">Booking #1</span>
+                    <span class="badge"
+                          th:classappend="'status-' + ${#strings.toLowerCase(booking.status)}"
+                          th:text="${booking.status}">PENDING</span>
+                </span>
+            </div>
+
+            <dl class="details">
+                <div>
+                    <dt>Pick-up date</dt>
+                    <dd th:text="${#temporals.format(booking.startDate, 'dd MMM yyyy')}">05 Dec 2026</dd>
+                </div>
+                <div>
+                    <dt>Return date</dt>
+                    <dd th:text="${#temporals.format(booking.endDate, 'dd MMM yyyy')}">08 Dec 2026</dd>
+                </div>
+                <div>
+                    <dt>Pick-up branch</dt>
+                    <dd th:text="${booking.pickupBranch.name}">Abuja Main Branch</dd>
+                </div>
+                <div>
+                    <dt>Return branch</dt>
+                    <dd th:text="${booking.returnBranch.name}">Abuja Main Branch</dd>
+                </div>
+            </dl>
+
+            <div class="booking-foot">
+                <div class="total">
+                    <span th:text="'₦' + ${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')}">₦75,000</span>
+                    <small>Total price</small>
+                </div>
+
+                <!-- A booking can only be cancelled while it is pending or confirmed -->
+                <form method="post"
+                      th:action="@{/bookings/{id}/cancel(id=${booking.bookingId})}"
+                      th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'CONFIRMED'}"
+                      onsubmit="return confirm('Cancel this booking?');">
+                    <button class="btn ghost" type="submit">Cancel booking</button>
+                </form>
+            </div>
+
+        </article>
+
+    </div>
+</main>
+
+<script>
+    // Close the account menu when the visitor clicks somewhere else
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('details.account[open]').forEach(function (menu) {
+            if (!menu.contains(event.target)) { menu.removeAttribute('open'); }
+        });
+    });
+</script>
+
+</body>
+</html>

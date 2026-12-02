@@ -1,5 +1,6 @@
 package com.carRental.demo.entity;
 
+import com.carRental.demo.enums.Role;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -18,7 +19,8 @@ public class Customer {
     private String password;
     private String address;
     private String driverLicenseNo;
-    private String role;
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.CUSTOMER;
     private LocalDateTime createdAt;
     @OneToMany(mappedBy = "customer")
     private List<Booking> bookings = new ArrayList<>();
@@ -30,7 +32,6 @@ public class Customer {
         this.password = password;
         this.address = address;
         this.driverLicenseNo = driverLicenseNo;
-        this.role = role;
         this.createdAt = createdAt;
         this.bookings = bookings;
     }
@@ -91,11 +92,11 @@ public class Customer {
         this.driverLicenseNo = driverLicenseNo;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 

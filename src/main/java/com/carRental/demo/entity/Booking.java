@@ -1,5 +1,6 @@
 package com.carRental.demo.entity;
 
+import com.carRental.demo.enums.BookingStatus;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -34,7 +35,8 @@ public class Booking {
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal totalPrice;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private BookingStatus status = BookingStatus.PENDING;
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "booking")
@@ -50,7 +52,6 @@ public class Booking {
         this.startDate = startDate;
         this.endDate = endDate;
         this.totalPrice = totalPrice;
-        this.status = status;
         this.createdAt = createdAt;
     }
 
@@ -60,6 +61,10 @@ public class Booking {
 
     public Long getBookingId() {
         return bookingId;
+    }
+
+    public void setBookingId(Long bookingId) {
+        this.bookingId = bookingId;
     }
 
     public Customer getCustomer() {
@@ -118,11 +123,11 @@ public class Booking {
         this.totalPrice = totalPrice;
     }
 
-    public String getStatus() {
+    public BookingStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(BookingStatus status) {
         this.status = status;
     }
 

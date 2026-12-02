@@ -50,6 +50,9 @@ public class Car {
     public Long getCarId() {
         return carId;
     }
+    public void setCarId(Long carId) {
+        this.carId = carId;
+    }
 
     public Category getCategory() {
         return category;

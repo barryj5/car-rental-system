@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage bookings | DriveNG</title>
+    <style>
+        :root {
+            --ink: #0f1c2e;
+            --mist: #f4f5f7;
+            --card: #ffffff;
+            --line: #e1e5ea;
+            --muted: #667587;
+            --brass: #c19a52;
+            --brass-dark: #a9823c;
+            --danger: #a43a2f;
+            --ok-bg: #e3f3ea;
+            --ok-ink: #1d6b45;
+            --warn-bg: #fbf0d9;
+            --warn-ink: #8a5d10;
+            --info-bg: #e2ebf7;
+            --info-ink: #264f86;
+            --off-bg: #eceff2;
+            --off-ink: #4f5d6b;
+            --bad-bg: #f9ecea;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--mist);
+            color: var(--ink);
+            font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- Navigation ---------- */
+        .topbar { background: var(--ink); color: #ffffff; }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand svg { color: var(--brass); }
+        .brand small { color: #9fb0c2; font-size: 0.85rem; font-weight: 600; margin-left: 4px; }
+
+        .links { display: flex; align-items: center; gap: 28px; font-size: 0.97rem; }
+        .links a { color: #c3d0de; padding: 4px 0; }
+        .links a:hover, .links a.active { color: #ffffff; }
+        .links a.active { border-bottom: 2px solid var(--brass); }
+        .links form { margin: 0; }
+
+        .links button {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .links button:hover { border-color: #ffffff; }
+
+        /* ---------- Page ---------- */
+        .page-head { margin: 36px 0 20px; }
+        .page-head h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
+        .page-head p { margin: 2px 0 0; color: var(--muted); }
+
+        .alert {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .alert.ok { background: var(--ok-bg); color: var(--ok-ink); }
+        .alert.error { background: var(--bad-bg); color: var(--danger); }
+
+        .list { display: grid; gap: 16px; padding-bottom: 64px; }
+
+        .booking {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 20px 22px;
+        }
+
+        .booking-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+        }
+
+        .booking-head h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+        .ref { color: var(--muted); font-size: 0.9rem; margin-right: 6px; }
+
+        .badge {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 2px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending { background: var(--warn-bg); color: var(--warn-ink); }
+        .status-confirmed { background: var(--info-bg); color: var(--info-ink); }
+        .status-active { background: var(--ok-bg); color: var(--ok-ink); }
+        .status-completed { background: var(--off-bg); color: var(--off-ink); }
+        .status-cancelled { background: var(--bad-bg); color: var(--danger); }
+
+        .details {
+            margin: 16px 0 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px 24px;
+        }
+
+        .details dt { color: var(--muted); font-size: 0.88rem; }
+        .details dd { margin: 0; font-weight: 600; }
+        .details dd small { display: block; font-weight: 400; color: var(--muted); }
+
+        .money {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 36px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .money div { min-width: 120px; }
+        .money span { display: block; color: var(--muted); font-size: 0.85rem; }
+        .money strong { font-size: 1.2rem; }
+        .money .owed strong { color: var(--danger); }
+        .money .clear strong { color: var(--ok-ink); }
+
+        .payments { margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.92rem; }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px 24px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .actions form { margin: 0; }
+
+        .pay { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+
+        .pay label { display: block; margin-bottom: 4px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+        .pay input,
+        .pay select {
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .pay input { width: 130px; }
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 8px;
+            background: var(--brass);
+            color: var(--ink);
+            padding: 10px 18px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brass-dark); }
+
+        .btn.dark { background: var(--ink); color: #ffffff; }
+        .btn.dark:hover { background: var(--ink-soft, #1b2d45); }
+
+        .btn.ghost { background: transparent; color: var(--danger); border: 1px solid #e0b8b3; }
+        .btn.ghost:hover { background: var(--bad-bg); }
+
+        .btn:focus-visible,
+        .links button:focus-visible,
+        .pay input:focus-visible,
+        .pay select:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 2px;
+        }
+
+        .empty {
+            margin-bottom: 64px;
+            padding: 48px 24px;
+            background: var(--card);
+            border: 1px dashed #c3ccd6;
+            border-radius: 10px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty strong { display: block; color: var(--ink); font-size: 1.15rem; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="wrap">
+        <nav class="nav">
+            <a class="brand" th:href="@{/admin/cars}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.3M14.2 13.2l5.6 3.3M4.2 16.5l5.6-3.3M14.2 10.8l5.6-3.3"/>
+                </svg>
+                DriveNG <small>Admin</small>
+            </a>
+            <div class="links">
+                <a th:href="@{/admin/cars}">Cars</a>
+                <a class="active" th:href="@{/admin/bookings}">Bookings</a>
+                <a th:href="@{/cars}">View site</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <div class="page-head">
+        <h1>Manage bookings</h1>
+        <p th:text="${#lists.size(bookings)} + (${#lists.size(bookings)} == 1 ? ' booking' : ' bookings') + ' in total'">3 bookings in total</p>
+    </div>
+
+    <!-- Messages sent by the controller after an action -->
+    <div class="alert ok" th:if="${message}" th:text="${message}">Booking confirmed.</div>
+    <div class="alert error" th:if="${error}" th:text="${error}">Something went wrong.</div>
+
+    <div class="empty" th:if="${#lists.isEmpty(bookings)}">
+        <strong>No bookings yet</strong>
+        Bookings made by customers will appear here.
+    </div>
+
+    <div class="list" th:unless="${#lists.isEmpty(bookings)}">
+
+        <!-- This block repeats once for every booking in the list called "bookings" -->
+        <article class="booking" th:each="booking : ${bookings}">
+
+            <div class="booking-head">
+                <h2 th:text="${booking.car.make} + ' ' + ${booking.car.model}">Toyota Corolla</h2>
+                <span>
+                    <span class="ref" th:text="'Booking #' + ${booking.bookingId}">Booking #1</span>
+                    <span class="badge"
+                          th:classappend="'status-' + ${#strings.toLowerCase(booking.status)}"
+                          th:text="${booking.status}">PENDING</span>
+                </span>
+            </div>
+
+            <dl class="details">
+                <div>
+                    <dt>Customer</dt>
+                    <dd>
+                        <span th:text="${booking.customer.fullName}">Customer name</span>
+                        <small th:text="${booking.customer.email}">customer@email.com</small>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Plate number</dt>
+                    <dd th:text="${booking.car.plateNumber}">ABC-123DE</dd>
+                </div>
+                <div>
+                    <dt>Dates</dt>
+                    <dd th:text="${#temporals.format(booking.startDate, 'dd MMM yyyy')} + ' to ' + ${#temporals.format(booking.endDate, 'dd MMM yyyy')}">05 Dec 2026 to 08 Dec 2026</dd>
+                </div>
+                <div>
+                    <dt>Pick-up branch</dt>
+                    <dd th:text="${booking.pickupBranch.name}">Abuja Main Branch</dd>
+                </div>
+                <div>
+                    <dt>Return branch</dt>
+                    <dd th:text="${booking.returnBranch.name}">Abuja Main Branch</dd>
+                </div>
+            </dl>
+
+            <!-- Total price, amount paid so far, and what is still owed -->
+            <div class="money">
+                <div>
+                    <span>Total price</span>
+                    <strong th:text="'₦' + ${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')}">₦75,000</strong>
+                </div>
+                <div>
+                    <span>Paid so far</span>
+                    <strong th:text="'₦' + ${#numbers.formatDecimal(paidTotals[booking.bookingId], 0, 'COMMA', 0, 'POINT')}">₦0</strong>
+                </div>
+                <div th:classappend="${booking.totalPrice.compareTo(paidTotals[booking.bookingId]) > 0} ? 'owed' : 'clear'">
+                    <span>Balance</span>
+                    <strong th:text="'₦' + ${#numbers.formatDecimal(booking.totalPrice.subtract(paidTotals[booking.bookingId]), 0, 'COMMA', 0, 'POINT')}">₦75,000</strong>
+                </div>
+            </div>
+
+            <ul class="payments" th:unless="${#lists.isEmpty(booking.payments)}">
+                <li th:each="payment : ${booking.payments}"
+                    th:text="'₦' + ${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT')} + ' by ' + ${payment.method} + ', ' + ${payment.status}">
+                    ₦10,000 by CASH, PAID
+                </li>
+            </ul>
+
+            <div class="actions">
+
+                <!-- PENDING: confirm or cancel -->
+                <form method="post" th:action="@{/admin/bookings/{id}/confirm(id=${booking.bookingId})}"
+                      th:if="${booking.status.name() == 'PENDING'}">
+                    <button class="btn" type="submit">Confirm booking</button>
+                </form>
+
+                <!-- CONFIRMED: start the rental. The car becomes RENTED. -->
+                <form method="post" th:action="@{/admin/bookings/{id}/start(id=${booking.bookingId})}"
+                      th:if="${booking.status.name() == 'CONFIRMED'}">
+                    <button class="btn dark" type="submit">Start rental</button>
+                </form>
+
+                <!-- ACTIVE: complete the rental. The car becomes AVAILABLE again. -->
+                <form method="post" th:action="@{/admin/bookings/{id}/complete(id=${booking.bookingId})}"
+                      th:if="${booking.status.name() == 'ACTIVE'}">
+                    <button class="btn dark" type="submit">Complete rental</button>
+                </form>
+
+                <!-- Only pending and confirmed bookings can be cancelled -->
+                <form method="post" th:action="@{/admin/bookings/{id}/cancel(id=${booking.bookingId})}"
+                      th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'CONFIRMED'}"
+                      onsubmit="return confirm('Cancel this booking?');">
+                    <button class="btn ghost" type="submit">Cancel booking</button>
+                </form>
+
+                <!-- Record a payment while the booking is not cancelled and money is still owed -->
+                <form class="pay" method="post" th:action="@{/admin/bookings/{id}/payments(id=${booking.bookingId})}"
+                      th:if="${booking.status.name() != 'CANCELLED' and booking.totalPrice.compareTo(paidTotals[booking.bookingId]) > 0}">
+                    <div>
+                        <label th:for="'amount-' + ${booking.bookingId}">Amount (₦)</label>
+                        <input type="number" name="amount" min="1" step="0.01" required
+                               th:id="'amount-' + ${booking.bookingId}">
+                    </div>
+                    <div>
+                        <label th:for="'method-' + ${booking.bookingId}">Method</label>
+                        <select name="method" th:id="'method-' + ${booking.bookingId}">
+                            <option value="CASH">Cash</option>
+                            <option value="TRANSFER">Transfer</option>
+                            <option value="CARD">Card</option>
+                        </select>
+                    </div>
+                    <button class="btn" type="submit">Record payment</button>
+                </form>
+
+            </div>
+        </article>
+
+    </div>
+</main>
+
+</body>
+</html>

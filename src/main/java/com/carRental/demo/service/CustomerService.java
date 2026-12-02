@@ -1,7 +1,9 @@
 package com.carRental.demo.service;
 
 import com.carRental.demo.entity.Customer;
+import com.carRental.demo.enums.Role;
 import com.carRental.demo.repository.CustomerRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -10,9 +12,11 @@ import java.util.List;
 @Service
 public class CustomerService {
     private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CustomerService(CustomerRepository customerRepository){
+    public CustomerService(CustomerRepository customerRepository,PasswordEncoder passwordEncoder){
         this.customerRepository = customerRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<Customer> getAllCustomers(){
@@ -38,10 +42,9 @@ public class CustomerService {
         if(customerRepository.existsByEmail(email)){
             throw new RuntimeException("This customer already exists");
         }
-
-        customer.setRole("CUSTOMER");
+        customer.setRole(Role.CUSTOMER);
         customer.setCreatedAt(LocalDateTime.now());
-
+        customer.setPassword(passwordEncoder.encode(customer.getPassword()));
         return customerRepository.save(customer);
     }
 
